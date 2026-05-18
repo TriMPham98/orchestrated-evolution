@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 
 export default function WeeklyOrchestration() {
@@ -10,9 +10,28 @@ export default function WeeklyOrchestration() {
     timeEfficiency: 6,
     development: 7,
   });
+  const [saved, setSaved] = useState(false);
+
+  // Load saved scores
+  useEffect(() => {
+    const savedScores = localStorage.getItem('weeklyScores');
+    if (savedScores) {
+      setScores(JSON.parse(savedScores));
+    }
+  }, []);
 
   const updateScore = (key: string, value: number) => {
-    setScores(prev => ({ ...prev, [key]: value }));
+    const newScores = { ...scores, [key]: value };
+    setScores(newScores);
+    localStorage.setItem('weeklyScores', JSON.stringify(newScores));
+    setSaved(false);
+  };
+
+  const saveReview = () => {
+    localStorage.setItem('weeklyScores', JSON.stringify(scores));
+    localStorage.setItem('lastWeeklyReview', new Date().toISOString());
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
   };
 
   const average = Math.round(
@@ -25,7 +44,7 @@ export default function WeeklyOrchestration() {
         <Link href="/" className="text-sm text-zinc-400 hover:text-white">← Back</Link>
 
         <h1 className="text-4xl font-semibold mt-6 mb-2">Weekly Orchestration</h1>
-        <p className="text-zinc-400 mb-8">Score your week across the four key outcomes.</p>
+        <p className="text-zinc-400 mb-8">Score your week across the four key outcomes. Scores are saved automatically.</p>
 
         <div className="bg-zinc-900 rounded-2xl p-8 space-y-8">
           {[
@@ -58,8 +77,11 @@ export default function WeeklyOrchestration() {
               <div className="text-sm text-zinc-400">Weekly Average</div>
               <div className="text-5xl font-semibold tabular-nums">{average}</div>
             </div>
-            <button className="px-8 py-3 bg-white text-black rounded-2xl font-medium">
-              Save Weekly Review
+            <button 
+              onClick={saveReview}
+              className="px-8 py-3 bg-white text-black rounded-2xl font-medium"
+            >
+              {saved ? 'Saved ✓' : 'Save Weekly Review'}
             </button>
           </div>
         </div>
